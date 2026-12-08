@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>找到你的頻率</title>
+<meta property="og:title" content="找到你的頻率"><meta property="og:description" content="用穿搭、心情和場景，找到今天屬於你的音樂風格。"><meta name="description" content="用穿搭、心情和場景，找到今天屬於你的音樂風格。"><title>今天的穿搭，今天的歌</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,900;1,600&family=Noto+Sans+TC:wght@400;700;900&display=swap">
 <style>
 :root{--bg:#ece3d0;--ink:#2e2a26;--mute:#6f675b;--card:#f6efdf;--line:#cdbfa3;--edge:#2e2a26;--pop:#9c4a3a;--sun:#d1b46b;--blue:#4d6379;--on-pop:#f6efdf;
@@ -119,7 +119,7 @@ var QS=[
 {q:"今天的心情是？",o:[["想有點態度",{rock:1,y2k:1}],["想放空或被治癒",{kindie:2,offbeat:2}],["想要甜一點",{kpop:2,jpop:1}],["微醺感性",{kindie:1,y2k:1,jpop:1}],["想玩點不一樣的",{y2k:1,jpop:2,offbeat:3}]]},
 {q:"你想在哪裡聽歌？",o:[["公路旅行或開車",{rnb:2}],["咖啡店或讀書",{jpop:1,jazz:2}],["逛街或和朋友聚會",{kpop:1,offbeat:3}],["夜晚在家",{rock:2,jazz:1}],["通勤或散步",{kpop:1,jpop:3,kindie:2}]]}];
 var EMBED=false;
-var lt=0,styles=[],view="home",qi=0,ans=[],ord=[],cur=null,msg="";
+var shared=false,lt=0,styles=[],view="home",qi=0,ans=[],ord=[],cur=null,msg="";
 function build(){styles=DEFAULT}
 build();
 function esc(t){var d=document.createElement("div");d.textContent=t==null?"":t;return d.innerHTML}
@@ -129,11 +129,11 @@ document.getElementById("nav").innerHTML=it.map(function(i){return '<button clas
 function songHtml(s){var l=s.u?'<a href="'+esc(s.u)+'" target="_blank" rel="noopener">播放</a>':'<span class="x">未附連結</span>';var cv=s.c?'<img class="cov" alt="'+esc(s.t)+' 專輯封面" src="'+esc(s.c)+'">':'<span class="cov ph" aria-hidden="true"></span>';return '<div class="song">'+cv+'<span class="nm">'+esc(s.t)+'<br><span class="x">'+esc(s.a).replace(/\n/g,'<br>')+'</span></span>'+l+'</div>'}
 function sw(c){return '<div class="sw">'+c.map(function(x){return '<span style="background:'+esc(x)+'"></span>'}).join("")+'</div>'}
 function detail(s,hide){return '<div class="card" style="border-top:8px solid '+esc(s.colors[0])+'"><h2>'+esc(s.name)+'</h2><p class="lead">'+esc(s.desc)+'</p>'+sw(s.colors)+(hide||s.noquiz?"":'<p class="tg"><span class="tag">'+esc(s.outfit)+'</span><span class="tag">'+esc(s.mood)+'</span><span class="tag">'+esc(s.scene)+'</span></p>')+'<h3>推薦歌曲</h3>'+(s.songs.length?s.songs.map(songHtml).join(""):'<p class="x">還沒有歌曲。</p>')+'</div>'}
-function startQuiz(){qi=0;ans=[];ord=QS.map(function(q){var a=q.o.map(function(_,i){return i});for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a})}
+function startQuiz(){shared=false;qi=0;ans=[];ord=QS.map(function(q){var a=q.o.map(function(_,i){return i});for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a})}
 function render(){nav();var h="";
 if(view==="home"){h='<div class="cover"><div class="cv-top"><span>VOL. 01</span><span>DEC 2026</span><span>FREE</span></div><div class="mast">Today’s Tune</div><p class="cv-sub">The Mood Issue</p><div class="cv-art"><div class="disc" aria-hidden="true"></div></div><h1>找到你的頻率</h1><ul class="lines"><li><span class="lb">YOUR STYLE |</span>穿搭，是你的風格宣言。</li><li><span class="lb">YOUR MOOD |</span>心情，決定此刻的旋律。</li><li><span class="lb">YOUR PLACE |</span>換個場景，換種聆聽方式。</li></ul><div class="cv-bot"><button class="btn" data-go="quiz">START</button><div class="bc" aria-hidden="true"></div></div></div>'}
 else if(view==="quiz"){var q=QS[qi];h='<div class="bar"><i style="width:'+(qi/QS.length*100)+'%"></i></div><p class="x">第 '+(qi+1)+' 題，共 '+QS.length+' 題</p><h2>'+q.q+'</h2><div class="opts">'+ord[qi].map(function(i){return '<button class="opt" data-ans="'+i+'">'+esc(q.o[i][0])+'</button>'}).join("")+'</div>'}
-else if(view==="result"){h='<p class="lead" style="margin-bottom:6px">根據你的選擇</p><p class="tg">'+ans.map(function(a){return '<span class="tag">'+esc(a.label)+'</span>'}).join("")+'</p><p class="lead" style="margin:10px 0 0">今天推薦你聽</p>'+detail(cur,true)+'<div class="card"><h3 style="margin-top:0">想推薦一首歌嗎？（自由參與）</h3><p class="x">覺得哪首歌也很適合「'+esc(cur.name)+'」？填寫表單，我會收錄進網站。</p>'+(EMBED?'<iframe class="gf" title="推薦歌曲表單" loading="lazy" src="https://docs.google.com/forms/d/e/1FAIpQLSdIa5JL1fEQCb2WHfuzLgKvCfsvrXb7UiP7sc63H3b-Xf8lsg/viewform?embedded=true"></iframe><p class="x"><a class="lnk" href="https://forms.gle/REG8nFWYbtaUxXmv9" target="_blank" rel="noopener">表單沒有顯示？點這裡在新分頁開啟</a></p>':'<p><a class="btn" href="https://forms.gle/REG8nFWYbtaUxXmv9" target="_blank" rel="noopener">開啟推薦表單</a></p>')+'</div><p><button class="btn" data-share="1">複製分享文字</button> <button class="btn ghost" data-go="quiz">再測一次</button></p><p class="msg">'+msg+'</p>'}
+else if(view==="result"){h=(shared?'<p class="lead" style="margin-bottom:6px">朋友分享給你的結果</p>':'<p class="lead" style="margin-bottom:6px">根據你的選擇</p><p class="tg">'+ans.map(function(a){return '<span class="tag">'+esc(a.label)+'</span>'}).join("")+'</p>')+'<p class="lead" style="margin:10px 0 0">'+(shared?'他今天聽的是':'今天推薦你聽')+'</p>'+detail(cur,true)+'<div class="card"><h3 style="margin-top:0">想推薦一首歌嗎？（自由參與）</h3><p class="x">覺得哪首歌也很適合「'+esc(cur.name)+'」？填寫表單，我會收錄進網站。</p>'+(EMBED?'<iframe class="gf" title="推薦歌曲表單" loading="lazy" src="https://docs.google.com/forms/d/e/1FAIpQLSdIa5JL1fEQCb2WHfuzLgKvCfsvrXb7UiP7sc63H3b-Xf8lsg/viewform?embedded=true"></iframe><p class="x"><a class="lnk" href="https://forms.gle/REG8nFWYbtaUxXmv9" target="_blank" rel="noopener">表單沒有顯示？點這裡在新分頁開啟</a></p>':'<p><a class="btn" href="https://forms.gle/REG8nFWYbtaUxXmv9" target="_blank" rel="noopener">開啟推薦表單</a></p>')+'</div><p>'+(shared?'<button class="btn" data-go="quiz">我也來測一次</button> <button class="btn ghost" data-share="1">分享這個結果</button>':'<button class="btn" data-share="1">分享我的結果</button> <button class="btn ghost" data-go="quiz">再測一次</button>')+'</p><p class="msg">'+msg+'</p>'}
 else if(view==="loading"){h='<div class="load" role="status" aria-live="polite"><div class="disc" aria-hidden="true"></div><p class="eng">正在尋找你的頻率…</p></div>'}
 else if(view==="gallery"){h='<h2>音樂圖鑑</h2><p class="lead">共 '+styles.length+' 種音樂風格，點開看推薦歌曲。</p><div class="grid">'+styles.map(function(s,i){return '<div class="card" style="--c:'+esc(s.colors[0])+'" data-open="'+i+'" tabindex="0" role="button"><h3 style="margin-top:0">'+esc(s.name)+'</h3>'+sw(s.colors)+'<span class="x">'+s.songs.length+' 首歌</span></div>'}).join("")+'</div><div id="det"></div>'}
 else{h='<h2>設計理念</h2><div class="card"><p class="eng">Every Day Has Its Own Sound.</p><p class="lead" style="margin:0">每一天都有不同的心情與風格，透過穿搭、心情與生活場景，探索最符合當下自己的音樂，找到專屬於每一天的旋律。</p></div>'}
@@ -150,8 +150,14 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-go],
 if(d.go){if(d.go==="quiz")startQuiz();go(d.go)}
 else if(d.ans!==undefined){var i=+d.ans,q=QS[qi];ans.push({w:q.o[i][1],label:q.o[i][0]});qi++;if(qi>=QS.length)finish();else render()}
 else if(d.open!==undefined){document.getElementById("det").innerHTML=detail(styles[+d.open]);document.getElementById("det").scrollIntoView({behavior:"smooth"})}
-else if(d.share){var tx="我今天的音樂是「"+cur.name+"」，來測測你的！";try{navigator.clipboard.writeText(tx);msg="已複製分享文字。"}catch(x){msg=tx}render()}});
+else if(d.share){var url=location.href.split(/[?#]/)[0]+"?r="+cur.id,tx="我今天的音樂是「"+cur.name+"」，來測測你的頻率！";
+var done=function(m){msg=m;render()};
+var copy=function(){var full=tx+"\n"+url;
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(full).then(function(){done("已複製分享連結，貼給朋友吧！")},function(){done(full)})}else{done(full)}};
+if(navigator.share){navigator.share({title:"找到你的頻率",text:tx,url:url}).catch(function(e){if(!e||e.name!=="AbortError")copy()})}else copy()}});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.open!==undefined)e.target.click()});
+var rp=(location.search.match(/[?&]r=([\w-]+)/)||[])[1];
+if(rp){var hit=styles.filter(function(s){return s.id===rp&&!s.noquiz})[0];if(hit){cur=hit;shared=true;view="result"}}
 render();
 </script>
 </body>
