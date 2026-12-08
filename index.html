@@ -92,6 +92,12 @@ h2{font-size:1.45rem}
 .lines .lb{display:block;font-family:"Playfair Display",Georgia,serif;font-weight:900;letter-spacing:.08em;color:var(--pop);font-size:.8rem}
 .cv-bot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:auto}
 .bc{width:88px;height:44px;background:repeating-linear-gradient(90deg,var(--edge) 0 2px,transparent 2px 4px,var(--edge) 4px 5px,transparent 5px 8px,var(--edge) 8px 11px,transparent 11px 12px)}
+.load{max-width:460px;margin:40px auto 0;text-align:center}
+.load .disc{margin:24px auto}
+.dial{position:relative;height:40px;border:2px solid var(--edge);background:var(--card);box-shadow:4px 4px 0 var(--edge);overflow:hidden;background-image:repeating-linear-gradient(90deg,var(--mute) 0 1px,transparent 1px 12px);background-size:100% 40%;background-repeat:repeat-x;background-position:0 100%}
+.dial i{position:absolute;top:0;bottom:0;left:0;width:4px;background:var(--pop);animation:sweep 1.8s ease-in-out forwards}
+@keyframes sweep{0%{left:0}25%{left:72%}50%{left:28%}75%{left:88%}100%{left:60%}}
+@media (prefers-reduced-motion:reduce){.dial i{animation:none;left:60%}}
 </style>
 </head>
 <body>
@@ -113,13 +119,13 @@ var QS=[
 {q:"今天的心情是？",o:[["想有點態度",{rock:1,y2k:1}],["想放空或被治癒",{kindie:2,offbeat:2}],["想要甜一點",{kpop:2,jpop:1}],["微醺感性",{kindie:1,y2k:1,jpop:1}],["想玩點不一樣的",{y2k:1,jpop:2,offbeat:3}]]},
 {q:"你想在哪裡聽歌？",o:[["公路旅行或開車",{rnb:2}],["咖啡店或讀書",{jpop:1,jazz:2}],["逛街或和朋友聚會",{kpop:1,offbeat:3}],["夜晚在家",{rock:2,jazz:1}],["通勤或散步",{kpop:1,jpop:3,kindie:2}]]}];
 var EMBED=false;
-var styles=[],view="home",qi=0,ans=[],ord=[],cur=null,msg="";
+var lt=0,styles=[],view="home",qi=0,ans=[],ord=[],cur=null,msg="";
 function build(){styles=DEFAULT}
 build();
 function esc(t){var d=document.createElement("div");d.textContent=t==null?"":t;return d.innerHTML}
 function go(x){view=x;msg="";window.scrollTo(0,0);render()}
 function nav(){var it=[["home","首頁"],["gallery","音樂圖鑑"],["about","設計理念"]];
-document.getElementById("nav").innerHTML=it.map(function(i){return '<button class="'+((view===i[0]||(i[0]==="home"&&(view==="quiz"||view==="result")))?"on":"")+'" data-go="'+i[0]+'">'+i[1]+'</button>'}).join("")}
+document.getElementById("nav").innerHTML=it.map(function(i){return '<button class="'+((view===i[0]||(i[0]==="home"&&(view==="quiz"||view==="result"||view==="loading")))?"on":"")+'" data-go="'+i[0]+'">'+i[1]+'</button>'}).join("")}
 function songHtml(s){var l=s.u?'<a href="'+esc(s.u)+'" target="_blank" rel="noopener">播放</a>':'<span class="x">未附連結</span>';var cv=s.c?'<img class="cov" alt="'+esc(s.t)+' 專輯封面" src="'+esc(s.c)+'">':'<span class="cov ph" aria-hidden="true"></span>';return '<div class="song">'+cv+'<span class="nm">'+esc(s.t)+'<br><span class="x">'+esc(s.a).replace(/\n/g,'<br>')+'</span></span>'+l+'</div>'}
 function sw(c){return '<div class="sw">'+c.map(function(x){return '<span style="background:'+esc(x)+'"></span>'}).join("")+'</div>'}
 function detail(s,hide){return '<div class="card" style="border-top:8px solid '+esc(s.colors[0])+'"><h2>'+esc(s.name)+'</h2><p class="lead">'+esc(s.desc)+'</p>'+sw(s.colors)+(hide||s.noquiz?"":'<p class="tg"><span class="tag">'+esc(s.outfit)+'</span><span class="tag">'+esc(s.mood)+'</span><span class="tag">'+esc(s.scene)+'</span></p>')+'<h3>推薦歌曲</h3>'+(s.songs.length?s.songs.map(songHtml).join(""):'<p class="x">還沒有歌曲。</p>')+'</div>'}
@@ -128,13 +134,18 @@ function render(){nav();var h="";
 if(view==="home"){h='<div class="cover"><div class="cv-top"><span>VOL. 01</span><span>DEC 2026</span><span>FREE</span></div><div class="mast">Today’s Tune</div><p class="cv-sub">The Mood Issue</p><div class="cv-art"><div class="disc" aria-hidden="true"></div></div><h1>找到你的頻率</h1><ul class="lines"><li><span class="lb">YOUR STYLE |</span>穿搭，是你的風格宣言。</li><li><span class="lb">YOUR MOOD |</span>心情，決定此刻的旋律。</li><li><span class="lb">YOUR PLACE |</span>換個場景，換種聆聽方式。</li></ul><div class="cv-bot"><button class="btn" data-go="quiz">START</button><div class="bc" aria-hidden="true"></div></div></div>'}
 else if(view==="quiz"){var q=QS[qi];h='<div class="bar"><i style="width:'+(qi/QS.length*100)+'%"></i></div><p class="x">第 '+(qi+1)+' 題，共 '+QS.length+' 題</p><h2>'+q.q+'</h2><div class="opts">'+ord[qi].map(function(i){return '<button class="opt" data-ans="'+i+'">'+esc(q.o[i][0])+'</button>'}).join("")+'</div>'}
 else if(view==="result"){h='<p class="lead" style="margin-bottom:6px">根據你的選擇</p><p class="tg">'+ans.map(function(a){return '<span class="tag">'+esc(a.label)+'</span>'}).join("")+'</p><p class="lead" style="margin:10px 0 0">今天推薦你聽</p>'+detail(cur,true)+'<div class="card"><h3 style="margin-top:0">想推薦一首歌嗎？（自由參與）</h3><p class="x">覺得哪首歌也很適合「'+esc(cur.name)+'」？填寫表單，我會收錄進網站。</p>'+(EMBED?'<iframe class="gf" title="推薦歌曲表單" loading="lazy" src="https://docs.google.com/forms/d/e/1FAIpQLSdIa5JL1fEQCb2WHfuzLgKvCfsvrXb7UiP7sc63H3b-Xf8lsg/viewform?embedded=true"></iframe><p class="x"><a class="lnk" href="https://forms.gle/REG8nFWYbtaUxXmv9" target="_blank" rel="noopener">表單沒有顯示？點這裡在新分頁開啟</a></p>':'<p><a class="btn" href="https://forms.gle/REG8nFWYbtaUxXmv9" target="_blank" rel="noopener">開啟推薦表單</a></p>')+'</div><p><button class="btn" data-share="1">複製分享文字</button> <button class="btn ghost" data-go="quiz">再測一次</button></p><p class="msg">'+msg+'</p>'}
+else if(view==="loading"){h='<div class="load" role="status" aria-live="polite"><div class="disc" aria-hidden="true"></div><p class="eng">正在尋找你的頻率…</p></div>'}
 else if(view==="gallery"){h='<h2>音樂圖鑑</h2><p class="lead">共 '+styles.length+' 種音樂風格，點開看推薦歌曲。</p><div class="grid">'+styles.map(function(s,i){return '<div class="card" style="--c:'+esc(s.colors[0])+'" data-open="'+i+'" tabindex="0" role="button"><h3 style="margin-top:0">'+esc(s.name)+'</h3>'+sw(s.colors)+'<span class="x">'+s.songs.length+' 首歌</span></div>'}).join("")+'</div><div id="det"></div>'}
 else{h='<h2>設計理念</h2><div class="card"><p class="eng">Every Day Has Its Own Sound.</p><p class="lead" style="margin:0">每一天都有不同的心情與風格，透過穿搭、心情與生活場景，探索最符合當下自己的音樂，找到專屬於每一天的旋律。</p></div>'}
 document.getElementById("app").innerHTML=h}
 function finish(){var sc={};ans.forEach(function(a){for(var k in a.w)sc[k]=(sc[k]||0)+a.w[k]});
 var mw=ans[1]?ans[1].w:{},best=null,bs=-1,bm=-1;
 styles.forEach(function(s){if(s.noquiz)return;var v=sc[s.id]||0,m=mw[s.id]||0;if(v>bs||(v===bs&&m>bm)){best=s;bs=v;bm=m}});
-cur=best||styles[0];view="result";render()}
+cur=best||styles[0];
+var rm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+if(rm){view="result";render();return}
+view="loading";var tk=++lt;window.scrollTo(0,0);render();
+setTimeout(function(){if(view==="loading"&&lt===tk){view="result";window.scrollTo(0,0);render()}},1800)}
 document.addEventListener("click",function(e){var t=e.target.closest("[data-go],[data-ans],[data-open],[data-share],[data-reset]");if(!t)return;var d=t.dataset;
 if(d.go){if(d.go==="quiz")startQuiz();go(d.go)}
 else if(d.ans!==undefined){var i=+d.ans,q=QS[qi];ans.push({w:q.o[i][1],label:q.o[i][0]});qi++;if(qi>=QS.length)finish();else render()}
