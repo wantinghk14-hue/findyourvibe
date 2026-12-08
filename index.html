@@ -52,6 +52,10 @@ ul.list{padding-left:20px;margin:6px 0}
 .cov{width:56px;height:56px;border-radius:3px;border:2px solid var(--edge);object-fit:cover;flex:none}
 .ph{display:inline-block;background:radial-gradient(circle,var(--bg) 14%,var(--edge) 15%,var(--blue) 100%)}
 .song a{color:var(--pop);font-weight:900}
+.song .ops{display:flex;gap:12px;align-items:center;flex:none}
+.emb-b{background:none;border:0;padding:0;font:inherit;font-weight:900;color:var(--pop);cursor:pointer;text-decoration:underline}
+.emb{display:none;padding:8px 0 4px}.emb.on{display:block}
+.emb iframe{width:100%;height:80px;border:0;border-radius:12px;display:block}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
 .grid .card{margin:0 4px 0 0;cursor:pointer;border-top:8px solid var(--c)}
 label{display:block;font-weight:700;margin:14px 0 4px}
@@ -138,7 +142,7 @@ function esc(t){var d=document.createElement("div");d.textContent=t==null?"":t;r
 function go(x){view=x;msg="";window.scrollTo(0,0);render()}
 function nav(){var it=[["home","首頁"],["gallery","音樂圖鑑"],["about","設計理念"]];
 document.getElementById("nav").innerHTML=it.map(function(i){return '<button class="'+((view===i[0]||(i[0]==="home"&&(view==="quiz"||view==="result"||view==="loading")))?"on":"")+'" data-go="'+i[0]+'">'+i[1]+'</button>'}).join("")}
-function songHtml(s){var l=s.u?'<a href="'+esc(s.u)+'" target="_blank" rel="noopener">播放</a>':'<span class="x">未附連結</span>';var cv=s.c?'<img class="cov" alt="'+esc(s.t)+' 專輯封面" src="'+esc(s.c)+'">':'<span class="cov ph" aria-hidden="true"></span>';return '<div class="song">'+cv+'<span class="nm">'+esc(s.t)+'<br><span class="x">'+esc(s.a).replace(/\n/g,'<br>')+'</span></span>'+l+'</div>'}
+function songHtml(s){var l=s.u?'<a href="'+esc(s.u)+'" target="_blank" rel="noopener">播放</a>':'<span class="x">未附連結</span>';var cv=s.c?'<img class="cov" alt="'+esc(s.t)+' 專輯封面" src="'+esc(s.c)+'">':'<span class="cov ph" aria-hidden="true"></span>';var id=((s.u||"").match(/track\/([A-Za-z0-9]+)/)||[])[1];var eb=id?'<button type="button" class="emb-b" data-emb="'+id+'">試聽</button>':'';return '<div class="song">'+cv+'<span class="nm">'+esc(s.t)+'<br><span class="x">'+esc(s.a).replace(/\n/g,'<br>')+'</span></span><span class="ops">'+eb+l+'</span></div>'+(id?'<div class="emb"></div>':'')}
 function sw(c){return '<div class="sw">'+c.map(function(x){return '<span style="background:'+esc(x)+'"></span>'}).join("")+'</div>'}
 function detail(s,hide){return '<div class="card" style="border-top:8px solid '+esc(s.colors[0])+'"><h2>'+esc(s.name)+'</h2><p class="lead">'+esc(s.desc)+'</p>'+sw(s.colors)+(hide||s.noquiz?"":'<p class="tg"><span class="tag">'+esc(s.outfit)+'</span><span class="tag">'+esc(s.mood)+'</span><span class="tag">'+esc(s.scene)+'</span></p>')+'<h3>推薦歌曲</h3>'+(s.songs.length?s.songs.map(songHtml).join(""):'<p class="x">還沒有歌曲。</p>')+(s.others&&s.others.length?'<h3>其他人也推薦</h3>'+s.others.map(songHtml).join(""):'')+'</div>'}
 function startQuiz(){trackGAEvent("quiz_start");resultEventTracked=false;shared=false;qi=0;ans=[];ord=QS.map(function(q){var a=q.o.map(function(_,i){return i});for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a})}
@@ -158,7 +162,7 @@ var rm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
 if(rm){view="result";render();return}
 view="loading";var tk=++lt;window.scrollTo(0,0);render();
 setTimeout(function(){if(view==="loading"&&lt===tk){view="result";window.scrollTo(0,0);render()}},1800)}
-document.addEventListener("click",function(e){var t=e.target.closest("[data-go],[data-ans],[data-open],[data-share],[data-reset]");if(!t)return;var d=t.dataset;
+document.addEventListener("click",function(e){var b=e.target.closest("[data-emb]");if(b){var bx=b.closest(".song").nextElementSibling;if(bx.classList.toggle("on")){if(!bx.firstChild){var f=document.createElement("iframe");f.title="Spotify 試聽";f.allow="encrypted-media";f.loading="lazy";f.src="https://open.spotify.com/embed/track/"+b.dataset.emb+"?utm_source=generator";bx.appendChild(f)}b.textContent="收合"}else b.textContent="試聽";return}var t=e.target.closest("[data-go],[data-ans],[data-open],[data-share],[data-reset]");if(!t)return;var d=t.dataset;
 if(d.go){if(d.go==="quiz")startQuiz();go(d.go)}
 else if(d.ans!==undefined){var i=+d.ans,q=QS[qi];ans.push({w:q.o[i][1],label:q.o[i][0]});qi++;if(qi>=QS.length)finish();else render()}
 else if(d.open!==undefined){document.getElementById("det").innerHTML=detail(styles[+d.open]);document.getElementById("det").scrollIntoView({behavior:"smooth"})}
